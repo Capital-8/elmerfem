@@ -634,9 +634,10 @@ this ise not in USE
 
      FUNCTION InterpVar(VarName) RESULT(ValVec)
        CHARACTER(*) :: VarName
-       REAL(KIND=dp) :: ValVec(ngp)
+       REAL(KIND=dp), ALLOCATABLE :: ValVec(:)
        TYPE(Variable_t), POINTER :: LVar
 
+       ALLOCATE( ValVec(ngp) )
        LVar => VariableGet( CurrentModel % Variables, VarName )
        IF( .NOT. ASSOCIATED(LVar) ) &
            CALL Fatal( 'TurbulentViscosityVec', 'Variable not defined: '//TRIM(VarName) )

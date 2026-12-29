@@ -496,8 +496,8 @@ RECURSIVE FUNCTION SimpleEvalRevCurve(rc, B) result(H) ! {{{
     IF (rc % depth == -1) H = HMAsc
   endif depthtest
 #else
-  Hp = rc % parent % simple_eval(B)
-  Hap = rc % parent % parent % simple_eval(B)
+  Hp = EvalRevCurve(rc % parent, B)
+  Hap = EvalRevCurve(rc % parent % parent, B)
 #endif
   if (rc % depth > 0) then
     x = (rc % Bq - B )/rc % dBrev
