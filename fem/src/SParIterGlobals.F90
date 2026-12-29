@@ -66,11 +66,26 @@ real(kind=dp):: xxx, yyy
   ! Following is in correct place
 
   TYPE (ParEnv_t), SAVE, TARGET :: ParEnv_Common
+#ifdef __NVCOMPILER
+  ! nvfortran cannot initialize this pointer here, see ParEnvAssociateCommon
+  TYPE (ParEnv_t), POINTER, SAVE :: ParEnv => NULL()
+#else
   TYPE (ParEnv_t), POINTER, SAVE :: ParEnv => ParEnv_Common
+#endif
   TYPE (SParIterSolverGlobalD_t), POINTER :: PIGpntr
   TYPE (SParIterSolverGlobalD_t), POINTER :: GlobalData
 
 CONTAINS
+
+!------------------------------------------------------------------------------
+!> Aim > ParEnv < at the common environment if it is not aimed anywhere yet.
+!------------------------------------------------------------------------------
+  SUBROUTINE ParEnvAssociateCommon()
+!------------------------------------------------------------------------------
+    IF( .NOT. ASSOCIATED( ParEnv ) ) ParEnv => ParEnv_Common
+!------------------------------------------------------------------------------
+  END SUBROUTINE ParEnvAssociateCommon
+!------------------------------------------------------------------------------
 
 !------------------------------------------------------------------------------
 !> Aim the global > ParEnv < at the parallel environment of the given matrix.

@@ -987,6 +987,8 @@ CONTAINS
   SUBROUTINE LocalMatrixVec( Element, n, nd, nb, VecAsm )
 !------------------------------------------------------------------------------
     USE LinearForms
+    ! Explicit since nvfortran loses it behind the ONLY imports below, see issue #974
+    USE DefUtils, ONLY: GaussPointsAdapt
     USE Differentials, ONLY: JouleHeat
     USE MaterialModels, ONLY: Incompressible, PerfectGas1, Thermal
     IMPLICIT NONE
@@ -1791,6 +1793,7 @@ CONTAINS
 !------------------------------------------------------------------------------
   SUBROUTINE LocalMatrix( Element, n, nd, nb )
 !------------------------------------------------------------------------------
+    USE DefUtils, ONLY: GaussPointsAdapt
     USE Differentials, ONLY: JouleHeat
     USE MaterialModels, ONLY: Incompressible, PerfectGas1, Thermal
     IMPLICIT NONE
