@@ -228,6 +228,7 @@ ENDIF()
 # nvfortran treats backslash in strings as an escape unless told otherwise
 IF("${CMAKE_Fortran_COMPILER_ID}" MATCHES "NVHPC|PGI")
   SET(CMAKE_Fortran_FLAGS "${CMAKE_Fortran_FLAGS} -Mbackslash")
+  SET(HAVE_QP OFF)
 ENDIF()
 
 

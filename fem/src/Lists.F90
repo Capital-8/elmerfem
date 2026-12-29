@@ -8610,7 +8610,8 @@ CONTAINS
          IF ( .NOT. ptr % LuaFun .AND. ngp > 1 ) THEN
            ! Collect the parameters of all points, then evaluate them in one go.
            BLOCK
-             REAL(KIND=dp) :: Tb(MAX(1,Handle % ParNo),ngp)
+             REAL(KIND=dp), ALLOCATABLE :: Tb(:,:)
+             ALLOCATE( Tb(MAX(1,Handle % ParNo),ngp) )
              DO gp = 1, ngp
                DO j=1,Handle % ParNo
                  T(j) = SUM( BasisVec(gp,1:n) *  Handle % ParValues(j,1:n) )

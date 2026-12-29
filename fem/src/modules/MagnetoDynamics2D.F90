@@ -1417,12 +1417,11 @@ END SUBROUTINE ! }}}
     INTEGER :: i, n, j, k
     TYPE(ValueList_t), POINTER :: BC
     LOGICAL :: Found
-    ! Allocatable since nvfortran rejects automatic arrays sized by host components
-    REAL(KIND=dp), ALLOCATABLE :: Bx(:), By(:)
+    REAL(KIND=dp) :: Bx(Solver % Mesh % MaxElementDofs), &
+        By(Solver % Mesh % MaxElementDofs)
     REAL(KIND=dp) :: x, y
     INTEGER, POINTER :: Perm(:)
 
-    ALLOCATE(Bx(Solver % Mesh % MaxElementDofs), By(Solver % Mesh % MaxElementDofs))
     Perm => Solver % Variable % Perm
     A => Solver % Matrix
     b => A % RHS
@@ -2624,13 +2623,13 @@ CONTAINS
     INTEGER :: i, n, j, k
     TYPE(ValueList_t), POINTER :: BC
     LOGICAL :: Found
-    ! Allocatable since nvfortran rejects automatic arrays sized by host components
-    REAL(KIND=dp), ALLOCATABLE :: Bx(:), Bxim(:), By(:), Byim(:)
+    REAL(KIND=dp) :: Bx(Solver % Mesh % MaxElementDofs), &
+                      Bxim(Solver % Mesh % MaxElementDofs), &
+                      By(Solver % Mesh % MaxElementDofs), &
+                      Byim(Solver % Mesh % MaxElementDofs)
     REAL(KIND=dp) :: x, y
     INTEGER, POINTER :: Perm(:)
 
-    n = Solver % Mesh % MaxElementDofs
-    ALLOCATE(Bx(n), Bxim(n), By(n), Byim(n))
     Perm => Solver % Variable % Perm
     A => Solver % Matrix
     b => A % RHS

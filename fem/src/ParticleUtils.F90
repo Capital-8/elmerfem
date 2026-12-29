@@ -3730,7 +3730,7 @@ RETURN
     FUNCTION ElementVelo( Element, node ) RESULT ( v )
       TYPE(Element_t) :: Element
       INTEGER, OPTIONAL :: node
-      REAL(KIND=dp) :: v(dim)
+      REAL(KIND=dp), ALLOCATABLE :: v(:)
       REAL(KIND=dp) :: Basis( Element % TYPE % NumberOfNodes ), v3(3)
 
       IF( PRESENT( node ) ) THEN

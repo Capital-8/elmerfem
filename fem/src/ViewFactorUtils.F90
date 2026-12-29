@@ -469,7 +469,7 @@ CONTAINS
         SUBROUTINE ViewFactors3D(n, Surf, Type, Coord, Normals, &
           RT_n, RT_Surf, RT_Data, RT_Perm, RT_Type, RT_Coord, &
               Factors, Feps, Aeps, Reps, Nr, NInteg2, NInteg3, NInteg4, Combine, &
-              nLocal, mpiRank, nProcs, ClosedForm, ShaftStat, Clip, RayCull, RelAeps, MaxLev) BIND(C)
+              nLocal, mpiRank, nTasks, ClosedForm, ShaftStat, Clip, RayCull, RelAeps, MaxLev) BIND(C)
 
             USE, INTRINSIC :: ISO_C_BINDING
             IMPLICIT NONE
@@ -484,26 +484,26 @@ CONTAINS
 
             REAL(KIND=dp) :: Feps, Aeps, Reps
             INTEGER :: Nr, NInteg2, NInteg3, NInteg4, Combine
-            INTEGER :: nLocal, mpiRank, nProcs, ClosedForm, ShaftStat, Clip, RayCull, MaxLev
+            INTEGER :: nLocal, mpiRank, nTasks, ClosedForm, ShaftStat, Clip, RayCull, MaxLev
             REAL(KIND=dp) :: RelAeps
         END SUBROUTINE ViewFactors3D
 
 
         ! Number of rows ViewFactors3D computes on the given MPI rank
-        FUNCTION ViewFactorsLocalRows(n, mpiRank, nProcs) RESULT(nLocal) BIND(C)
+        FUNCTION ViewFactorsLocalRows(n, mpiRank, nTasks) RESULT(nLocal) BIND(C)
             IMPLICIT NONE
-            INTEGER :: n, mpiRank, nProcs, nLocal
+            INTEGER :: n, mpiRank, nTasks, nLocal
         END FUNCTION ViewFactorsLocalRows
 
 
         ! Copy the entries computed by the rank src for the rows first <= i < last (from
         ! zero) from Packed to Buf, or from Buf to the full rows. See ViewFactors.c.
-        FUNCTION ViewFactorsExchange(n, src, nProcs, first, last, Packed, Buf, Rows) &
+        FUNCTION ViewFactorsExchange(n, src, nTasks, first, last, Packed, Buf, Rows) &
             RESULT(cnt) BIND(C)
             USE, INTRINSIC :: ISO_C_BINDING
             IMPLICIT NONE
             INTEGER, PARAMETER :: dp = 8
-            INTEGER :: n, src, nProcs, first, last
+            INTEGER :: n, src, nTasks, first, last
             REAL(KIND=dp), OPTIONAL :: Packed(*), Buf(*), Rows(*)
             INTEGER(KIND=C_LONG_LONG) :: cnt
         END FUNCTION ViewFactorsExchange
@@ -3292,7 +3292,7 @@ CONTAINS
        Crd(3*n)   = Mesh % Nodes % z(i)
      END DO
 
-     IF( PRESENT(Comm) ) CALL GatherToAll()
+     IF( PRESENT(Comm) ) CALL GatherToAll( IData, NodeId, Crd )
 
      ! Order the elements
      DO step=1,2
@@ -3415,7 +3415,10 @@ CONTAINS
      END SUBROUTINE SetElement
 
      ! Replace the data by that of all the tasks
-     SUBROUTINE GatherToAll()
+     ! The arrays are arguments since nvfortran misses MOVE_ALLOC on host variables
+     SUBROUTINE GatherToAll( IData, NodeId, Crd )
+       INTEGER, ALLOCATABLE :: IData(:), NodeId(:)
+       REAL(KIND=dp), ALLOCATABLE :: Crd(:)
        INTEGER, ALLOCATABLE :: Counts(:,:), Displs(:), IAll(:)
        REAL(KIND=dp), ALLOCATABLE :: RAll(:)
        INTEGER :: i, np, ierr

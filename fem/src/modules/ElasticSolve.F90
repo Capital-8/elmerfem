@@ -6144,8 +6144,7 @@ CONTAINS
        CompressibilityDefined, AxialSymmetry, NormalTangential, &
        PseudoTraction, MixedFormulation, LargeDeflection)
 !------------------------------------------------------------------------------
-    USE Integration
-    USE LinearAlgebra
+    USE DefUtils
 !------------------------------------------------------------------------------
     REAL(KIND=dp) :: BoundaryMatrix(:,:), BoundaryVector(:)
     REAL(KIND=dp) :: LoadVector(:,:), NodalSpringCoeff(:,:,:)
